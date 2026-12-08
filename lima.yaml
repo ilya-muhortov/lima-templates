@@ -1,0 +1,44 @@
+minimumLimaVersion: 2.3.0
+vmType: vz
+arch: aarch64
+images:
+  - location: https://cloud-images.ubuntu.com/releases/noble/release-20261017/ubuntu-24.04-server-cloudimg-arm64.img
+    arch: aarch64
+    digest: sha256:50e24e1fb79e89116e939d90aa7738f7af48c442fa1bc2510131e0b39c50348e
+  - location: https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-arm64.img
+    arch: aarch64
+
+cpus: 4
+memory: 8GiB
+disk: 50GiB
+timezone: Europe/Warsaw
+mountType: virtiofs
+mounts: []
+containerd:
+  system: false
+  user: false
+
+ssh:
+  localPort: 0
+  overVsock: false
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+user:
+  shell: /bin/bash
+
+param:
+  dockerSocket: ''
+env:
+  LIMA_DEV_DOCKER_FORWARD: '1'
+portForwards:
+  - guestSocket: '{{.Home}}/.lima-docker.sock'
+    hostSocket: '{{if .Param.dockerSocket}}{{.Param.dockerSocket}}{{else}}{{.Home}}/.docker/run/docker.sock{{end}}'
+    reverse: true
+
+provision:
+  - mode: system
+    file:
+      url: scripts/provision-system.sh
+  - mode: user
+    file:
+      url: scripts/provision-user.sh

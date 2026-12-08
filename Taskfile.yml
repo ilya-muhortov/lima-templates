@@ -1,0 +1,59 @@
+version: '3'
+
+env:
+  VM_NAME: '{{default "lima-dev" .VM_NAME}}'
+  DOCKER_FORWARD: '{{default "1" .DOCKER_FORWARD}}'
+  DOCKER_SOCKET: '{{default "" .DOCKER_SOCKET}}'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  config:
+    desc: Показать итоговую конфигурацию шаблона без создания и запуска VM
+    cmds:
+      - bash scripts/vm.sh config
+
+  validate:
+    desc: Проверить синтаксис Bash и конфигурацию Lima
+    cmds:
+      - for script in scripts/*.sh; do bash -n "$script" || exit; done
+      - bash scripts/vm.sh validate
+
+  create:
+    desc: Создать VM из шаблона без запуска
+    cmds:
+      - bash scripts/vm.sh create
+
+  start:
+    desc: Показать сохранённую конфигурацию и запустить VM
+    cmds:
+      - bash scripts/vm.sh start
+
+  stop:
+    desc: Остановить VM
+    cmds:
+      - bash scripts/vm.sh stop
+
+  delete:
+    desc: Удалить остановленную VM и её диск
+    prompt: 'Удалить VM {{.VM_NAME | default "lima-dev"}} и все данные на её диске?'
+    cmds:
+      - bash scripts/vm.sh delete
+
+  status:
+    desc: Показать состояние и адрес SSH
+    cmds:
+      - bash scripts/vm.sh status
+
+  ssh-config:
+    desc: Напечатать строку Include для ~/.ssh/config
+    silent: true
+    cmds:
+      - bash scripts/vm.sh ssh-config
+
+  check:
+    desc: Проверить Ubuntu, инструменты и Docker в запущенной VM через SSH
+    cmds:
+      - bash scripts/vm.sh check
